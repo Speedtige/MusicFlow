@@ -1,0 +1,221 @@
+
+<!--
+===========================================================
+Autor: Cristian M. Veliz Cano
+Proyecto: MusicFlow - Reproductor de Música Web
+Versión: Web v1.0
+Año: 2026
+
+Descripción:
+Reproductor de música moderno basado en tecnologías web
+que permite reproducir archivos de audio directamente
+desde el navegador sin necesidad de instalar software.
+
+Diseñado con una interfaz visual elegante inspirada en
+reproductores modernos y con animación de vinilo.
+
+Funciones principales:
+
+✔ Reproducción de música directamente en el navegador
+✔ Carga de múltiples archivos de audio desde el equipo
+✔ Arrastrar y soltar canciones (Drag & Drop)
+✔ Lista de reproducción dinámica
+✔ Control completo de reproducción (Play / Pause / Next / Prev)
+✔ Modo aleatorio (Shuffle)
+✔ Modo repetición (Canción / Lista)
+✔ Barra de progreso interactiva
+✔ Control de volumen con iconos dinámicos
+✔ Animación de disco de vinilo mientras reproduce
+✔ Colores dinámicos por cada pista
+✔ Visualización de tiempo actual y duración total
+✔ Eliminación de canciones individuales
+✔ Limpieza completa de la playlist
+✔ Guardado de configuración en LocalStorage
+✔ Tema claro / oscuro
+✔ Soporte de atajos de teclado
+✔ Notificaciones tipo Toast
+✔ Soporte para Drag & Drop de archivos
+✔ Preparado para uso Offline con Service Worker
+
+Formatos de audio soportados (según navegador):
+
+✔ MP3
+✔ WAV
+✔ OGG
+✔ AAC
+✔ M4A
+✔ FLAC (dependiendo del navegador)
+
+Atajos de teclado:
+
+SPACE  → Play / Pause
+←      → Canción anterior
+→      → Canción siguiente
+↑      → Subir volumen
+↓      → Bajar volumen
+M      → Silenciar
+S      → Activar / Desactivar Shuffle
+R      → Cambiar modo repetición
+L      → Mostrar / Ocultar playlist
+
+Tecnologías utilizadas:
+
+HTML5
+CSS3
+JavaScript (ES6+)
+Web Audio / HTML5 Audio API
+LocalStorage
+Drag & Drop API
+Service Worker (opcional)
+
+Modo de ejecución:
+
+Aplicación completamente local que funciona en:
+
+✔ Google Chrome
+✔ Microsoft Edge
+✔ Mozilla Firefox
+✔ Navegadores modernos compatibles con HTML5
+
+Licencia:
+
+Uso educativo y personal.
+
+Desarrollado por:
+Cristian M. Veliz Cano
+
+===========================================================
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductor de Música Moderno</title>
+    <link rel="icon" type="favicon.ico" href="favicon.ico">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="music-player">
+        <!-- Header -->
+        <header class="player-header">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <span>MusicFlow</span>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="player-main">
+            <!-- Album Art Section -->
+            <section class="album-section">
+                <div class="album-container">
+                    <div class="album-art" id="albumArt">
+
+                        <div class="vinyl-record" id="vinylRecord">
+                            <div class="vinyl-center"></div>
+                        </div>
+
+                        <div class="album-placeholder">
+                            <i class="fas fa-compact-disc"></i>
+                        </div>
+
+                    <!-- AGUJA FUERA DEL DISCO -->
+                    <div class="needle"></div>
+
+                    </div>
+                    <div class="album-info">
+                        <h2 class="song-title" id="songTitle">Selecciona una canción</h2>
+                        <p class="artist-name" id="artistName">Artista desconocido</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section">
+                <div class="time-display">
+                    <span class="current-time" id="currentTime">0:00</span>
+                    <span class="total-time" id="totalTime">0:00</span>
+                </div>
+                <div class="progress-bar">
+                    <input type="range" class="progress-slider" id="progressSlider" min="0" max="100" value="0">
+                    <div class="progress-track" id="progressTrack"></div>
+                </div>
+            </section>
+
+            <!-- Controls Section -->
+            <section class="controls-section">
+                <div class="control-buttons">
+                    <button class="control-btn" id="shuffleBtn" title="Aleatorio">
+                        <i class="fas fa-random"></i>
+                    </button>
+                    <button class="control-btn" id="prevBtn" title="Anterior">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button class="control-btn play-btn" id="playBtn" title="Reproducir">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="control-btn" id="nextBtn" title="Siguiente">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                    <button class="control-btn" id="repeatBtn" title="Repetir">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Volume Section -->
+            <section class="volume-section">
+                <div class="volume-control">
+                    <button class="volume-btn" id="volumeBtn">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70">
+                    <span class="volume-value" id="volumeValue">70%</span>
+                </div>
+            </section>
+        </main>
+
+        <!-- Playlist Section -->
+        <section class="playlist-section" id="playlistSection">
+            <div class="playlist-header">
+                <h3>Lista de Reproducción</h3>
+                <div class="playlist-actions">
+                    <button class="playlist-btn" id="clearPlaylistBtn" title="Limpiar lista">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="playlist-btn" id="addFileBtn" title="Agregar archivo">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <input type="file" id="fileInput" accept="audio/*" multiple style="display: none;">
+                </div>
+            </div>
+            <div class="playlist-container" id="playlistContainer">
+                <!-- Playlist items will be added dynamically -->
+            </div>
+        </section>
+
+        <!-- Audio Element -->
+        <audio id="audioPlayer"></audio>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-message"></span>
+    </div>
+
+    <script src="script.js"></script>
+	
+</body>
+</html>
